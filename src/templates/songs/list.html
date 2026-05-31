@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% from "macros.html" import empty_state %}
+{% block title %}Canciones - SetList{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <p class="eyebrow">Repertorio disponible</p>
+    <h1>Canciones</h1>
+    <p>Busca canciones por título, álbum o artista antes de añadirlas a un repertorio.</p>
+  </div>
+  {% if current_user.is_authenticated and current_user.is_admin|default(false) %}
+    <a href="{{ url_for('songs.create_song') }}" role="button">Nueva canción</a>
+  {% endif %}
+</div>
+<form method="get" class="filter-bar">
+  <label>Buscar canción
+    <input type="search" name="q" value="{{ query }}" placeholder="Título, álbum o artista">
+  </label>
+  <div class="filter-actions">
+    <button type="submit">Buscar</button>
+    <a href="{{ url_for('songs.list_songs') }}" class="secondary" role="button">Limpiar</a>
+  </div>
+</form>
+{% if songs %}
+  <table>
+    <thead><tr><th>Título</th><th>Artista</th><th>Álbum</th><th>Duración</th></tr></thead>
+    <tbody>
+      {% for song in songs %}
+        <tr>
+          <td><a href="{{ url_for('songs.detail_song', song_id=song.id) }}">{{ song.title }}</a></td>
+          <td>
+            {% if artists.get(song.artist_id) %}
+              <a href="{{ url_for('artists.detail_artist', artist_id=song.artist_id) }}">{{ artists[song.artist_id].name }}</a>
+            {% else %}
+              Artista eliminado
+            {% endif %}
+          </td>
+          <td>{{ song.álbum or "-" }}</td>
+          <td>{{ song.duration or "-" }}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% else %}
+  {{ empty_state("No hay canciones que coincidan con la búsqueda.", url_for('songs.create_song') if current_user.is_authenticated and current_user.is_admin|default(false) else None, "Crear canción") }}
+{% endif %}
+{% endblock %}

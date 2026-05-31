@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}{{ "Editar" if artist else "Nuevo" }} artista - SetList{% endblock %}
+{% block content %}
+<article>
+  <h1>{{ "Editar artista" if artist else "Nuevo artista" }}</h1>
+  <form method="post">
+    <label>Nombre
+      <input type="text" name="name" value="{{ artist.name if artist else '' }}" required>
+    </label>
+    <div class="grid">
+      <label>País
+        <input type="text" name="country" value="{{ artist.country if artist else '' }}">
+      </label>
+      <label>Género
+        <input type="text" name="genre" value="{{ artist.genre if artist else '' }}">
+      </label>
+    </div>
+    <label>Descripción
+      <textarea name="description">{{ artist.description if artist else '' }}</textarea>
+    </label>
+    <button type="submit">Guardar</button>
+    <a href="{{ url_for('artists.list_artists') }}">Volver a artistas</a>
+  </form>
+</article>
+{% endblock %}

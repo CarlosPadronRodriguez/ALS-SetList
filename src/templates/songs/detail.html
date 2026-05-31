@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% from "macros.html" import danger_delete %}
+{% block title %}{{ song.title }} - SetList{% endblock %}
+{% block content %}
+<article>
+  <p><a href="{{ url_for('songs.list_songs') }}">Volver a canciones</a></p>
+  <h1>{{ song.title }}</h1>
+  <p class="metadata">
+    {% if artist %}
+      <a href="{{ url_for('artists.detail_artist', artist_id=artist.id) }}">{{ artist.name }}</a>
+    {% else %}
+      Artista eliminado
+    {% endif %}
+    &middot; {{ song.album or "Álbum sin especificar" }}
+  </p>
+  <p>Duración: {{ song.duration or "sin especificar" }}</p>
+  <p>Aparece en {{ uses|length }} repertorios de conciertos.</p>
+  {% if current_user.is_authenticated and current_user.is_admin|default(false) %}
+    <div class="detail-actions">
+      <a href="{{ url_for('songs.edit_song', song_id=song.id) }}" role="button" class="secondary">Editar</a>
+      {{ danger_delete(url_for('songs.delete_song', song_id=song.id), "Eliminar canción") }}
+    </div>
+  {% endif %}
+</article>
+{% endblock %}

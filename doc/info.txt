@@ -1,0 +1,5 @@
+Título del proyecto: SetList - Aplicación web de setlists de conciertos con likes de usuarios
+URL del proyecto: Entrega local en ZIP (aplicación no desplegada en servidor público)
+Repositorio: https://github.com/CarlosPadronRodriguez/ALS-SetList
+Apellidos y nombre: Padrón Rodríguez, Carlos
+DNI: 44665168L

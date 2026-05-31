@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Crear cuenta - SetList{% endblock %}
+{% block content %}
+<article class="auth-card">
+  <p class="eyebrow">Nuevo usuario</p>
+  <h1>Crear cuenta</h1>
+  <form method="post">
+    <label>Nombre
+      <input type="text" name="name" autocomplete="name" required>
+    </label>
+    <label>Email
+      <input type="email" name="email" autocomplete="email" required>
+    </label>
+    <label>Contraseña
+      <input type="password" name="password" autocomplete="new-password" minlength="6" required>
+    </label>
+    <div class="detail-actions">
+      <button type="submit">Registrarme</button>
+    </div>
+  </form>
+  <p class="auth-switch">¿Ya tienes cuenta? <a href="{{ url_for('auth.login') }}">Iniciar sesión</a></p>
+</article>
+{% endblock %}

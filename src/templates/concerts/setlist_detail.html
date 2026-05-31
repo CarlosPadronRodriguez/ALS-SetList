@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% from "macros.html" import danger_delete, empty_state %}
+{% block title %}{{ user_setlist.title }} - SetList{% endblock %}
+{% block content %}
+<article>
+  <p><a href="{{ url_for('concerts.detail_concert', concert_id=concert.id) }}">Volver a las setlists del concierto</a></p>
+  <h1>{{ user_setlist.title }}</h1>
+  <p class="metadata">
+    {{ users[user_setlist.user_id].name if users.get(user_setlist.user_id) else "Usuario eliminado" }}
+    &middot; {{ concert.title }}
+    {% if artist %} &middot; {{ artist.name }}{% endif %}
+    {% if venue %} &middot; {{ venue.name }}{% endif %}
+  </p>
+  {% if user_setlist.notes %}<p>{{ user_setlist.notes }}</p>{% endif %}
+  <div class="like-summary">
+    <span>{{ likes_count }} likes</span>
+    {% if current_user.is_authenticated %}
+      <form action="{{ url_for('concerts.toggle_setlist_like', concert_id=concert.id, setlist_id=user_setlist.id) }}" method="post" class="inline-form like-form">
+        <button type="submit" class="heart-button large {{ 'liked' if liked_by_current_user else '' }}" title="{{ 'Quitar like' if liked_by_current_user else 'Dar like' }}" aria-label="{{ 'Quitar like' if liked_by_current_user else 'Dar like' }}">
+          &#9829;
+        </button>
+      </form>
+    {% endif %}
+  </div>
+  {% if current_user.is_authenticated and user_setlist.user_id == current_user.id %}
+    {{ danger_delete(url_for('concerts.delete_user_setlist', concert_id=concert.id, setlist_id=user_setlist.id), "Eliminar setlist") }}
+  {% endif %}
+</article>
+
+<section>
+  <h2>Canciones</h2>
+  {% if items %}
+    {% for item in items %}
+      <article class="setlist-row">
+        <strong>#{{ item.position }}</strong>
+        <div>
+          <strong>{{ songs[item.song_id].title if songs.get(item.song_id) else "Canción eliminada" }}</strong>
+          <p class="metadata">{{ item.section }}{% if item.notes %} &middot; {{ item.notes }}{% endif %}</p>
+        </div>
+        {% if current_user.is_authenticated and user_setlist.user_id == current_user.id %}
+          {{ danger_delete(url_for('concerts.delete_setlist_item', concert_id=concert.id, setlist_id=user_setlist.id, item_id=item.id), "Quitar") }}
+        {% endif %}
+      </article>
+    {% endfor %}
+  {% else %}
+    {{ empty_state("Esta setlist aún no tiene canciones.") }}
+  {% endif %}
+
+  {% if current_user.is_authenticated and user_setlist.user_id == current_user.id %}
+    <article>
+      <h3>Añadir canción</h3>
+      {% if available_songs %}
+        <form action="{{ url_for('concerts.add_setlist_item', concert_id=concert.id, setlist_id=user_setlist.id) }}" method="post">
+          <div class="grid">
+            <label>Canción
+              <select name="song_id" required>
+                {% for song in available_songs %}
+                  <option value="{{ song.id }}">{{ song.title }}</option>
+                {% endfor %}
+              </select>
+            </label>
+            <label>Orden
+              <input type="number" name="position" min="1" value="{{ items|length + 1 }}" required>
+            </label>
+          </div>
+          <div class="grid">
+            <label>Parte del concierto
+              <select name="section">
+                {% for section in ["Principal", "Bis / encore", "Acústico", "Invitado", "Apertura"] %}
+                  <option value="{{ section }}">{{ section }}</option>
+                {% endfor %}
+              </select>
+            </label>
+            <label>Notas opcionales
+              <input type="text" name="notes">
+            </label>
+          </div>
+          <div class="detail-actions">
+            <button type="submit">Añadir</button>
+            <a href="{{ url_for('concerts.detail_concert', concert_id=concert.id) }}" role="button" class="secondary">Terminar y volver al concierto</a>
+          </div>
+        </form>
+      {% else %}
+        <p>No hay canciones registradas para este artista.</p>
+      {% endif %}
+    </article>
+  {% endif %}
+</section>
+
+<p><a href="{{ url_for('concerts.detail_concert', concert_id=concert.id) }}">Volver a las setlists del concierto</a></p>
+{% endblock %}

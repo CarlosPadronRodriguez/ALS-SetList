@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}{{ "Editar" if song else "Nueva" }} canción - SetList{% endblock %}
+{% block content %}
+<article>
+  <h1>{{ "Editar canción" if song else "Nueva canción" }}</h1>
+  <form method="post">
+    <label>Título
+      <input type="text" name="title" value="{{ song.title if song else '' }}" required>
+    </label>
+    <label>Artista
+      <select name="artist_id" required>
+        {% for artist in artists %}
+          <option value="{{ artist.id }}" {% if song and song.artist_id == artist.id %}selected{% endif %}>{{ artist.name }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <div class="grid">
+      <label>Álbum
+        <input type="text" name="album" value="{{ song.album if song else '' }}">
+      </label>
+      <label>Duración
+        <input type="text" name="duration" placeholder="03:45" value="{{ song.duration if song else '' }}">
+      </label>
+    </div>
+    <button type="submit">Guardar</button>
+    <a href="{{ url_for('songs.list_songs') }}">Volver a canciones</a>
+  </form>
+</article>
+{% endblock %}

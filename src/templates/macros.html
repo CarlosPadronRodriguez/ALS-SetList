@@ -1,0 +1,14 @@
+{% macro empty_state(text, action_url=None, action_label=None) %}
+  <article class="empty-state">
+    <p>{{ text }}</p>
+    {% if action_url and action_label %}
+      <a href="{{ action_url }}" role="button">{{ action_label }}</a>
+    {% endif %}
+  </article>
+{% endmacro %}
+
+{% macro danger_delete(action, label="Eliminar") %}
+  <form action="{{ action }}" method="post" class="inline-form" onsubmit="return confirm('Confirma que quieres eliminar este registro.');">
+    <button type="submit" class="contrast">{{ label }}</button>
+  </form>
+{% endmacro %}

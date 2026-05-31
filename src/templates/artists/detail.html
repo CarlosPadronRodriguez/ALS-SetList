@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% from "macros.html" import danger_delete, empty_state %}
+{% block title %}{{ artist.name }} - SetList{% endblock %}
+{% block content %}
+<article>
+  <p><a href="{{ url_for('artists.list_artists') }}">Volver a artistas</a></p>
+  <h1>{{ artist.name }}</h1>
+  <p class="metadata">{{ artist.genre or "Género sin especificar" }} &middot; {{ artist.country or "País sin especificar" }}</p>
+  <p>{{ artist.description or "Sin descripción." }}</p>
+  {% if current_user.is_authenticated and current_user.is_admin|default(false) %}
+    <div class="detail-actions">
+      <a href="{{ url_for('artists.edit_artist', artist_id=artist.id) }}" role="button" class="secondary">Editar</a>
+      {{ danger_delete(url_for('artists.delete_artist', artist_id=artist.id), "Eliminar artista") }}
+    </div>
+  {% endif %}
+</article>
+
+<section>
+  <div class="toolbar">
+    <h2>Conciertos de {{ artist.name }}</h2>
+    {% if current_user.is_authenticated and current_user.is_admin|default(false) %}
+      <a href="{{ url_for('concerts.create_concert') }}" role="button">Nuevo concierto</a>
+    {% endif %}
+  </div>
+  {% if concerts %}
+    <ul>
+      {% for concert in concerts %}
+        <li><a href="{{ url_for('concerts.detail_concert', concert_id=concert.id) }}">{{ concert.title }}</a> &middot; {{ concert.concert_date }}</li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    {{ empty_state("Este artista aún no tiene conciertos registrados.") }}
+  {% endif %}
+</section>
+
+<section>
+  <div class="toolbar">
+    <h2>Canciones</h2>
+    {% if current_user.is_authenticated and current_user.is_admin|default(false) %}
+      <a href="{{ url_for('songs.create_song') }}" role="button">Nueva canción</a>
+    {% endif %}
+  </div>
+  {% if songs %}
+    <ul>
+      {% for song in songs %}
+        <li><a href="{{ url_for('songs.detail_song', song_id=song.id) }}">{{ song.title }}</a></li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    {{ empty_state("Este artista aún no tiene canciones registradas.") }}
+  {% endif %}
+</section>
+{% endblock %}

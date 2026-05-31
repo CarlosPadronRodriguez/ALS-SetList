@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Error - SetList{% endblock %}
+{% block content %}
+<article>
+  <h1>Error inesperado</h1>
+  <p>La aplicación ha detectado un problema. Puedes volver al inicio y continuar.</p>
+  <a href="{{ url_for('index') }}" role="button">Volver al inicio</a>
+</article>
+{% endblock %}

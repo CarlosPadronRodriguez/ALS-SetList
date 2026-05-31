@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}{{ "Editar" if concert else "Nuevo" }} concierto - SetList{% endblock %}
+{% block content %}
+<article>
+  <h1>{{ "Editar concierto" if concert else "Nuevo concierto" }}</h1>
+  <form method="post">
+    <label>Título
+      <input type="text" name="title" value="{{ concert.title if concert else '' }}" required>
+    </label>
+    <div class="grid">
+      <label>Artista
+        <select name="artist_id" required>
+          {% for artist in artists %}
+            <option value="{{ artist.id }}" {% if concert and concert.artist_id == artist.id %}selected{% endif %}>{{ artist.name }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label>Recinto
+        <select name="venue_id" required>
+          {% for venue in venues %}
+            <option value="{{ venue.id }}" {% if concert and concert.venue_id == venue.id %}selected{% endif %}>{{ venue.name }} &middot; {{ venue.city }}</option>
+          {% endfor %}
+        </select>
+      </label>
+    </div>
+    <div class="grid">
+      <label>Fecha
+        <input type="date" name="concert_date" value="{{ concert.concert_date if concert else '' }}" required>
+      </label>
+      <label>Gira
+        <input type="text" name="tour" value="{{ concert.tour if concert else '' }}">
+      </label>
+    </div>
+    <label>Notas
+      <textarea name="notes">{{ concert.notes if concert else '' }}</textarea>
+    </label>
+    <button type="submit">Guardar</button>
+    <a href="{{ url_for('concerts.list_concerts') }}">Volver a conciertos</a>
+  </form>
+</article>
+{% endblock %}

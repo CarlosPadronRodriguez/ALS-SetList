@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% from "macros.html" import empty_state %}
+{% block title %}Conciertos - SetList{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <p class="eyebrow">Vista principal</p>
+    <h1>Conciertos</h1>
+    <p>Consulta cada concierto con su artista, recinto, repertorio y setlists populares.</p>
+  </div>
+  {% if current_user.is_authenticated and current_user.is_admin|default(false) %}
+    <a href="{{ url_for('concerts.create_concert') }}" role="button">Nuevo concierto</a>
+  {% endif %}
+</div>
+<form method="get" class="filter-bar">
+  <label>Buscar
+    <input type="search" name="q" value="{{ query }}" placeholder="Concierto, artista o recinto">
+  </label>
+  <label>Desde
+    <input type="date" name="date_from" value="{{ date_from }}">
+  </label>
+  <label>Hasta
+    <input type="date" name="date_to" value="{{ date_to }}">
+  </label>
+  <div class="filter-actions">
+    <button type="submit">Filtrar</button>
+    <a href="{{ url_for('concerts.list_concerts') }}" class="secondary" role="button">Limpiar</a>
+  </div>
+</form>
+{% if concerts %}
+  <table>
+    <thead><tr><th>Fecha</th><th>Concierto</th><th>Artista</th><th>Recinto</th></tr></thead>
+    <tbody>
+      {% for concert in concerts %}
+        <tr>
+          <td><span class="date-badge">{{ concert.concert_date }}</span></td>
+          <td><a href="{{ url_for('concerts.detail_concert', concert_id=concert.id) }}">{{ concert.title }}</a></td>
+          <td>
+            {% if artists.get(concert.artist_id) %}
+              <a href="{{ url_for('artists.detail_artist', artist_id=concert.artist_id) }}">{{ artists[concert.artist_id].name }}</a>
+            {% else %}
+              Artista eliminado
+            {% endif %}
+          </td>
+          <td>
+            {% if venues.get(concert.venue_id) %}
+              <a href="{{ url_for('venues.detail_venue', venue_id=concert.venue_id) }}">{{ venues[concert.venue_id].name }}</a>
+            {% else %}
+              Recinto eliminado
+            {% endif %}
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% else %}
+  {{ empty_state("No hay conciertos que coincidan con la búsqueda.", url_for('concerts.create_concert') if current_user.is_authenticated and current_user.is_admin|default(false) else None, "Crear concierto") }}
+{% endif %}
+{% endblock %}

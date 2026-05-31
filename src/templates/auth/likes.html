@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% from "macros.html" import empty_state %}
+{% block title %}Setlists que me gustan - SetList{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <p class="eyebrow">Tu actividad</p>
+    <h1>Setlists que me gustan</h1>
+    <p>Accede rápido a las setlists que has marcado con corazón.</p>
+  </div>
+</div>
+
+{% if user_setlists %}
+  <div class="setlist-card-grid">
+    {% for user_setlist in user_setlists %}
+      {% set concert = concerts.get(user_setlist.concert_id) %}
+      {% set artist = artists.get(concert.artist_id) if concert else none %}
+      {% set venue = venues.get(concert.venue_id) if concert else none %}
+      <article class="setlist-card clickable-card" onclick="window.location='{{ url_for('concerts.detail_user_setlist', concert_id=concert.id, setlist_id=user_setlist.id) if concert else '#' }}'">
+        <div class="setlist-card-header">
+          <h2>
+            {% if concert %}
+              <a href="{{ url_for('concerts.detail_user_setlist', concert_id=concert.id, setlist_id=user_setlist.id) }}">{{ user_setlist.title }}</a>
+            {% else %}
+              {{ user_setlist.title }}
+            {% endif %}
+          </h2>
+          <span class="heart-indicator" title="Te gusta">&#9829;</span>
+        </div>
+        <dl class="setlist-stats">
+          <div>
+            <dt>Usuario</dt>
+            <dd>{{ users[user_setlist.user_id].name if users.get(user_setlist.user_id) else "Usuario eliminado" }}</dd>
+          </div>
+          <div>
+            <dt>Canciones</dt>
+            <dd>{{ items_by_setlist[user_setlist.id]|length }}</dd>
+          </div>
+          <div>
+            <dt>Likes</dt>
+            <dd>{{ likes_by_setlist[user_setlist.id] }}</dd>
+          </div>
+        </dl>
+        <p class="metadata">
+          {{ concert.title if concert else "Concierto eliminado" }}
+          {% if artist %} &middot; {{ artist.name }}{% endif %}
+          {% if venue %} &middot; {{ venue.name }}{% endif %}
+        </p>
+      </article>
+    {% endfor %}
+  </div>
+{% else %}
+  {{ empty_state("Todavía no has marcado ninguna setlist con corazón.") }}
+{% endif %}
+{% endblock %}

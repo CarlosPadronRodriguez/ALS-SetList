@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}{{ "Editar" if venue else "Nuevo" }} recinto - SetList{% endblock %}
+{% block content %}
+<article>
+  <h1>{{ "Editar recinto" if venue else "Nuevo recinto" }}</h1>
+  <form method="post">
+    <label>Nombre
+      <input type="text" name="name" value="{{ venue.name if venue else '' }}" required>
+    </label>
+    <div class="grid">
+      <label>Ciudad
+        <input type="text" name="city" value="{{ venue.city if venue else '' }}" required>
+      </label>
+      <label>País
+        <input type="text" name="country" value="{{ venue.country if venue else '' }}">
+      </label>
+    </div>
+    <label>Aforo
+      <input type="number" name="capacity" min="0" value="{{ venue.capacity if venue and venue.capacity is not none else '' }}">
+    </label>
+    <button type="submit">Guardar</button>
+    <a href="{{ url_for('venues.list_venues') }}">Volver a recintos</a>
+  </form>
+</article>
+{% endblock %}

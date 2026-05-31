@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% from "macros.html" import danger_delete, empty_state %}
+{% block title %}{{ concert.title }} - SetList{% endblock %}
+{% block content %}
+<article>
+  <p><a href="{{ url_for('concerts.list_concerts') }}">Volver a conciertos</a></p>
+  <h1>{{ concert.title }}</h1>
+  <p class="metadata">
+    {{ concert.concert_date }}
+    {% if artist %} &middot; <a href="{{ url_for('artists.detail_artist', artist_id=artist.id) }}">{{ artist.name }}</a>{% endif %}
+    {% if venue %} &middot; <a href="{{ url_for('venues.detail_venue', venue_id=venue.id) }}">{{ venue.name }}</a>{% endif %}
+  </p>
+  {% if concert.tour %}<p>Gira: {{ concert.tour }}</p>{% endif %}
+  {% if concert.notes %}<p>{{ concert.notes }}</p>{% endif %}
+  {% if current_user.is_authenticated and current_user.is_admin|default(false) %}
+    <div class="detail-actions">
+      <a href="{{ url_for('concerts.edit_concert', concert_id=concert.id) }}" role="button" class="secondary">Editar concierto</a>
+      {{ danger_delete(url_for('concerts.delete_concert', concert_id=concert.id), "Eliminar concierto") }}
+    </div>
+  {% endif %}
+</article>
+
+<section>
+  <h2>Setlists de usuarios</h2>
+  {% if user_setlists %}
+    <div class="setlist-card-grid">
+      {% for user_setlist in user_setlists %}
+        <article class="setlist-card clickable-card" onclick="window.location='{{ url_for('concerts.detail_user_setlist', concert_id=concert.id, setlist_id=user_setlist.id) }}'">
+          <div class="setlist-card-header">
+            <h3><a href="{{ url_for('concerts.detail_user_setlist', concert_id=concert.id, setlist_id=user_setlist.id) }}">{{ user_setlist.title }}</a></h3>
+          </div>
+          <dl class="setlist-stats">
+            <div>
+              <dt>Usuario</dt>
+              <dd>{{ users[user_setlist.user_id].name if users.get(user_setlist.user_id) else "Usuario eliminado" }}</dd>
+            </div>
+            <div>
+              <dt>Canciones</dt>
+              <dd>{{ items_by_setlist[user_setlist.id]|length }}</dd>
+            </div>
+            <div class="likes-stat">
+              <dt>Likes</dt>
+              <dd>
+                <span>{{ likes_by_setlist[user_setlist.id] }}</span>
+                {% if current_user.is_authenticated %}
+                  <form action="{{ url_for('concerts.toggle_setlist_like', concert_id=concert.id, setlist_id=user_setlist.id) }}" method="post" class="inline-form like-form" onclick="event.stopPropagation()">
+                    <input type="hidden" name="next_view" value="concert">
+                    <button type="submit" class="heart-button compact {{ 'liked' if liked_by_current_user[user_setlist.id] else '' }}" title="{{ 'Quitar like' if liked_by_current_user[user_setlist.id] else 'Dar like' }}" aria-label="{{ 'Quitar like' if liked_by_current_user[user_setlist.id] else 'Dar like' }}">
+                      &#9829;
+                    </button>
+                  </form>
+                {% endif %}
+              </dd>
+            </div>
+          </dl>
+        </article>
+      {% endfor %}
+    </div>
+  {% else %}
+    {{ empty_state("Todavía no hay setlists creadas por usuarios para este concierto.") }}
+  {% endif %}
+</section>
+
+{% if current_user.is_authenticated %}
+  <article>
+    <h2>Crear mi setlist</h2>
+    <form action="{{ url_for('concerts.create_user_setlist', concert_id=concert.id) }}" method="post">
+      <label>Título
+        <input type="text" name="title" placeholder="Mi setlist de {{ concert.title }}" required>
+      </label>
+      <label>Notas
+        <textarea name="notes" placeholder="Comentario breve sobre tu propuesta o recuerdo del concierto"></textarea>
+      </label>
+      <button type="submit">Crear setlist</button>
+    </form>
+  </article>
+{% endif %}
+{% endblock %}

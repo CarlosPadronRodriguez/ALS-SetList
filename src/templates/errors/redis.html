@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Redis no disponible - SetList{% endblock %}
+{% block content %}
+<article>
+  <h1>Redis no disponible</h1>
+  <p>La aplicación necesita Redis para cargar y guardar datos con Sirope.</p>
+  <pre><code>redis-server &
+flask run</code></pre>
+  <a href="{{ url_for('index') }}" role="button">Volver al inicio</a>
+</article>
+{% endblock %}

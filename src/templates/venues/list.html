@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% from "macros.html" import empty_state %}
+{% block title %}Recintos - SetList{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <p class="eyebrow">Ubicaciones</p>
+    <h1>Recintos</h1>
+    <p>Localiza recintos por nombre, ciudad o país.</p>
+  </div>
+  {% if current_user.is_authenticated and current_user.is_admin|default(false) %}
+    <a href="{{ url_for('venues.create_venue') }}" role="button">Nuevo recinto</a>
+  {% endif %}
+</div>
+<form method="get" class="filter-bar">
+  <label>Buscar recinto
+    <input type="search" name="q" value="{{ query }}" placeholder="Nombre, ciudad o país">
+  </label>
+  <div class="filter-actions">
+    <button type="submit">Buscar</button>
+    <a href="{{ url_for('venues.list_venues') }}" class="secondary" role="button">Limpiar</a>
+  </div>
+</form>
+{% if venues %}
+  <table>
+    <thead><tr><th>Nombre</th><th>Ciudad</th><th>País</th><th>Aforo</th></tr></thead>
+    <tbody>
+      {% for venue in venues %}
+        <tr>
+          <td><a href="{{ url_for('venues.detail_venue', venue_id=venue.id) }}">{{ venue.name }}</a></td>
+          <td>{{ venue.city }}</td>
+          <td>{{ venue.country or "-" }}</td>
+          <td>{{ venue.capacity or "-" }}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% else %}
+  {{ empty_state("No hay recintos que coincidan con la búsqueda.", url_for('venues.create_venue') if current_user.is_authenticated and current_user.is_admin|default(false) else None, "Crear recinto") }}
+{% endif %}
+{% endblock %}

@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% from "macros.html" import empty_state %}
+{% block title %}Artistas - SetList{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <p class="eyebrow">Catálogo musical</p>
+    <h1>Artistas</h1>
+    <p>Gestiona artistas y navega a sus canciones y conciertos asociados.</p>
+  </div>
+  {% if current_user.is_authenticated and current_user.is_admin|default(false) %}
+    <a href="{{ url_for('artists.create_artist') }}" role="button">Nuevo artista</a>
+  {% endif %}
+</div>
+<form method="get" class="filter-bar">
+  <label>Buscar artista
+    <input type="search" name="q" value="{{ query }}" placeholder="Nombre, género o país">
+  </label>
+  <div class="filter-actions">
+    <button type="submit">Buscar</button>
+    <a href="{{ url_for('artists.list_artists') }}" class="secondary" role="button">Limpiar</a>
+  </div>
+</form>
+{% if artists %}
+  <div class="artist-grid">
+    {% for artist in artists %}
+      <article class="artist-card clickable-card" onclick="window.location='{{ url_for('artists.detail_artist', artist_id=artist.id) }}'">
+        <div class="artist-card-header">
+          <h2><a href="{{ url_for('artists.detail_artist', artist_id=artist.id) }}">{{ artist.name }}</a></h2>
+        </div>
+        <p class="metadata">{{ artist.genre or "Género sin especificar" }} &middot; {{ artist.country or "País sin especificar" }}</p>
+        <p>{{ artist.description or "Sin descripción." }}</p>
+      </article>
+    {% endfor %}
+  </div>
+{% else %}
+  {{ empty_state("No hay artistas que coincidan con la búsqueda.", url_for('artists.create_artist') if current_user.is_authenticated and current_user.is_admin|default(false) else None, "Crear artista") }}
+{% endif %}
+{% endblock %}

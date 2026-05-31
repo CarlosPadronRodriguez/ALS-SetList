@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% from "macros.html" import danger_delete, empty_state %}
+{% block title %}{{ venue.name }} - SetList{% endblock %}
+{% block content %}
+<article>
+  <p><a href="{{ url_for('venues.list_venues') }}">Volver a recintos</a></p>
+  <h1>{{ venue.name }}</h1>
+  <p class="metadata">{{ venue.city }} &middot; {{ venue.country or "País sin especificar" }}</p>
+  <p>Aforo: {{ venue.capacity or "sin especificar" }}</p>
+  {% if current_user.is_authenticated and current_user.is_admin|default(false) %}
+    <div class="detail-actions">
+      <a href="{{ url_for('venues.edit_venue', venue_id=venue.id) }}" role="button" class="secondary">Editar</a>
+      {{ danger_delete(url_for('venues.delete_venue', venue_id=venue.id), "Eliminar recinto") }}
+    </div>
+  {% endif %}
+</article>
+
+<section>
+  <h2>Conciertos en este recinto</h2>
+  {% if concerts %}
+    <ul class="related-list">
+      {% for concert in concerts %}
+        <li>
+          <span class="date-badge">{{ concert.concert_date }}</span>
+          <a href="{{ url_for('concerts.detail_concert', concert_id=concert.id) }}">{{ concert.title }}</a>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    {{ empty_state("Este recinto aún no tiene conciertos registrados.") }}
+  {% endif %}
+</section>
+{% endblock %}

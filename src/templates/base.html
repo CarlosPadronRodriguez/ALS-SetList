@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}SetList{% endblock %}</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body>
+  <header class="container">
+    <nav>
+      <ul>
+        <li>
+          <a class="brand" href="{{ url_for('index') }}">
+            <span class="brand-mark">SL</span>
+            <span>
+              <strong>SetList</strong>
+              <small>Conciertos y repertorios</small>
+            </span>
+          </a>
+        </li>
+      </ul>
+      <ul>
+        <li><a class="{% if request.endpoint and request.endpoint.startswith('artists.') %}active{% endif %}" href="{{ url_for('artists.list_artists') }}">Artistas</a></li>
+        <li><a class="{% if request.endpoint and request.endpoint.startswith('concerts.') %}active{% endif %}" href="{{ url_for('concerts.list_concerts') }}">Conciertos</a></li>
+        <li><a class="{% if request.endpoint and request.endpoint.startswith('songs.') %}active{% endif %}" href="{{ url_for('songs.list_songs') }}">Canciones</a></li>
+        <li><a class="{% if request.endpoint and request.endpoint.startswith('venues.') %}active{% endif %}" href="{{ url_for('venues.list_venues') }}">Recintos</a></li>
+        {% if current_user.is_authenticated %}
+          <li class="user-menu">
+            <details class="dropdown">
+              <summary>{{ current_user.name }}</summary>
+              <ul>
+                <li><a href="{{ url_for('auth.liked_setlists') }}">Setlists que me gustan</a></li>
+                <li><a href="{{ url_for('auth.my_setlists') }}">Mis setlists</a></li>
+                <li>
+                  <form action="{{ url_for('auth.logout') }}" method="post" class="inline-form">
+                    <button type="submit" class="secondary">Salir</button>
+                  </form>
+                </li>
+              </ul>
+            </details>
+          </li>
+        {% else %}
+          <li><a href="{{ url_for('auth.login') }}" role="button">Iniciar sesión</a></li>
+        {% endif %}
+      </ul>
+    </nav>
+  </header>
+
+  <main class="container">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <section class="messages">
+          {% for category, message in messages %}
+            <article class="message {{ category }}">{{ message }}</article>
+          {% endfor %}
+        </section>
+      {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>
